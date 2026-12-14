@@ -1,0 +1,64 @@
+name: Vivalink Patients API Health Check
+
+on:
+  schedule:
+    # UTC 时间，按需修改 cron，示例 UTC 08:00 = 北京时间 16:00
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+jobs:
+  check-patients-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login and fetch Bearer Token
+        id: login
+        run: |
+          RESP=$(curl -s -f --url 'https://vivalinktest.stage.core.vivalink.com/api/backend/authentication' \
+            -H 'accept: application/json, text/plain, */*' \
+            -H 'accept-language: zh-CN,zh;q=0.9' \
+            -H 'cache-control: no-cache' \
+            -H 'content-type: application/json' \
+            -H 'lang: en' \
+            -H 'origin: https://vivalinktest.stage.core.vivalink.com' \
+            -H 'pragma: no-cache' \
+            -H 'priority: u=1, i' \
+            -H 'referer: https://vivalinktest.stage.core.vivalink.com/sign-in' \
+            -H 'sec-ch-ua: "Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"' \
+            -H 'sec-ch-ua-mobile: ?0' \
+            -H 'sec-ch-ua-platform: "macOS"' \
+            -H 'sec-fetch-dest: empty' \
+            -H 'sec-fetch-mode: cors' \
+            -H 'sec-fetch-site: same-origin' \
+            -H 'timezone: Asia/Shanghai' \
+            -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36' \
+            --data-raw '{
+              "strategy":"local",
+              "email":"${{ secrets.VIVALINK_EMAIL }}",
+              "password":"${{ secrets.VIVALINK_PASSWORD }}",
+              "request":"",
+              "tenantId":"019b2001-1a99-76b0-89a7-68e0b22fba67",
+              "siteId":"019b2001-1a99-76b8-82eb-5211838841c6"
+            }')
+          # 提取 token，根据你实际返回结构调整 jq 路径
+          TOKEN=$(echo "$RESP" | jq -r '.token')
+          echo "TOKEN=$TOKEN" >> $GITHUB_OUTPUT
+
+      - name: Call patients API
+        run: |
+          curl -f --url 'https://vivalinktest.stage.core.vivalink.com/api/backend/patients?pageSize=10&page=1&isManage=true&needOnlineStatus=true' \
+            -H 'accept: application/json, text/plain, */*' \
+            -H 'accept-language: zh-CN,zh;q=0.9' \
+            -H "authorization: Bearer ${{ steps.login.outputs.TOKEN }}" \
+            -H 'cache-control: no-cache' \
+            -H 'lang: en' \
+            -H 'pragma: no-cache' \
+            -H 'priority: u=1, i' \
+            -H 'referer: https://vivalinktest.stage.core.vivalink.com/monitoring/patientManagement' \
+            -H 'sec-ch-ua: "Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"' \
+            -H 'sec-ch-ua-mobile: ?0' \
+            -H 'sec-ch-ua-platform: "macOS"' \
+            -H 'sec-fetch-dest: empty' \
+            -H 'sec-fetch-mode: cors' \
+            -H 'sec-fetch-site: same-origin' \
+            -H 'timezone: Asia/Shanghai' \
+            -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36'
