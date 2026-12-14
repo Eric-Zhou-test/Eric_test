@@ -3,7 +3,8 @@ name: Vivalink Patients API Health Check
 on:
   schedule:
     # UTC 时间，按需修改 cron，示例 UTC 08:00 = 北京时间 16:00
-    - cron: '0 8 * * *'
+    - cron: '0 0 * * *'
+    - cron: '0 9 * * *'
   workflow_dispatch:
 
 jobs:
