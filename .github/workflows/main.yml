@@ -40,7 +40,7 @@ jobs:
               "siteId":"019b2001-1a99-76b8-82eb-5211838841c6"
             }')
           # 提取 token，根据你实际返回结构调整 jq 路径
-          TOKEN=$(echo "$RESP" | jq -r '.token')
+          TOKEN=$(echo "$RESP" | jq -r '.accessToken')
           echo "TOKEN=$TOKEN" >> $GITHUB_OUTPUT
 
       - name: Call patients API
