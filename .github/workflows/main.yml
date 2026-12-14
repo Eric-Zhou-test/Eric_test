@@ -33,8 +33,8 @@ jobs:
             -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36' \
             --data-raw '{
               "strategy":"local",
-              "email":"${{ secrets.VIVALINK_EMAIL }}",
-              "password":"${{ secrets.VIVALINK_PASSWORD }}",
+              "email":"${{ vars.VIVALINK_EMAIL }}",
+              "password":"${{ vars.VIVALINK_PASSWORD }}",
               "request":"",
               "tenantId":"019b2001-1a99-76b0-89a7-68e0b22fba67",
               "siteId":"019b2001-1a99-76b8-82eb-5211838841c6"
